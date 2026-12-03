@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>Tradeview Dashboard</title>
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Navigasi utama">
+            <a class="brand" href="#" aria-label="Tradeview">
+                <span class="brand-mark">T</span>
+                <span>tradeview</span>
+            </a>
+            <nav class="nav-list">
+                <button class="nav-item active" type="button" aria-label="Dashboard">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z"/></svg>
+                    <span>Dashboard</span>
+                </button>
+            </nav>
+            <button class="profile" type="button" aria-label="Profil pengguna">
+                <span class="avatar">DA</span>
+                <span class="profile-copy"><strong>Devi A</strong><small>Investor</small></span>
+                <span class="profile-more">•••</span>
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">MARKET OVERVIEW</p>
+                    <h1>Good morning, Devi</h1>
+                </div>
+                <div class="topbar-actions">
+                    <div class="market-status"><span></span> Market open</div>
+                    <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh prices" title="Refresh prices">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-3M4 4v4h4m-4 5a8.1 8.1 0 0 0 15.5 3M20 20v-4h-4"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <section class="summary-grid" aria-label="Ringkasan akun">
+                <article class="summary-card portfolio-card">
+                    <div class="summary-heading">
+                        <span>Total portfolio</span>
+                        <span class="trend-badge positive">+2.42%</span>
+                    </div>
+                    <strong class="summary-value" id="portfolio-value">$24,682.40</strong>
+                    <p class="summary-change"><b>+$584.20</b> today</p>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-heading"><span>Buying power</span></div>
+                    <strong class="summary-value">$8,450.00</strong>
+                    <p class="summary-change">Available to trade</p>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-heading"><span>Day gain</span></div>
+                    <strong class="summary-value positive">+$584.20</strong>
+                    <p class="summary-change">Across 5 positions</p>
+                </article>
+            </section>
+
+            <section class="watchlist-panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">YOUR ASSETS</p>
+                        <h2>Watchlist</h2>
+                    </div>
+                    <div class="watchlist-tools">
+                        <label class="sr-only" for="stock-search">Search watchlist by symbol or company</label>
+                        <input type="search" id="stock-search" placeholder="Search symbol or company" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="stock-table" role="table" aria-label="Stock watchlist">
+                    <div class="table-header" role="row">
+                        <span>Asset</span><span>Price</span><span>Change</span><span>Trend</span><span></span>
+                    </div>
+                    <div id="stock-container" class="stock-rows"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
