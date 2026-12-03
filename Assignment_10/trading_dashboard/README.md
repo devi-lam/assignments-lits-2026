@@ -6,12 +6,9 @@ Dashboard watchlist saham sederhana yang dibuat dengan HTML, CSS, dan JavaScript
 
 ## Fitur
 
-- Mencari saham berdasarkan simbol atau nama perusahaan.
-- Melihat harga, perubahan harga, persentase perubahan, dan grafik tren.
-- Menghapus saham dari watchlist.
-- Memperbarui harga secara manual atau otomatis setiap 30 detik.
-- Menyimpan watchlist di `localStorage` browser dengan key `tradingWatchlist`.
-- Menampilkan pemberitahuan jika pembaruan harga gagal.
+- Mencari saham dalam watchlist berdasarkan simbol atau nama perusahaan.
+- Melihat harga simulasi, perubahan harga, dan indikator tren.
+- Memperbarui harga lewat tombol refresh atau otomatis setiap 30 detik.
 
 ## Menjalankan secara lokal
 
