@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><TradingData><Portfolio owner="John Doe" id="P001"><Position><Symbol>AAPL</Symbol><Shares>100</Shares><AveragePrice>150.25</AveragePrice><CurrentPrice>155.5</CurrentPrice></Position><Position><Symbol>GOOGL</Symbol><Shares>50</Shares><AveragePrice>2850.0</AveragePrice><CurrentPrice>2900.0</CurrentPrice></Position></Portfolio></TradingData>
