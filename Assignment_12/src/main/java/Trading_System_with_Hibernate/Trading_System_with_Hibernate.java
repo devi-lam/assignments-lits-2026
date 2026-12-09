@@ -1,6 +1,16 @@
 /**
  * Trading System Manager - Complete Implementation
  */
+package Trading_System_with_Hibernate;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+
+import javax.persistence.*;      // @Entity, @Id, @Column, dan seterusnya
+import java.math.BigDecimal;
+import java.util.List;
+
 public class Trading_System_with_Hibernate{
     private final SessionFactory sessionFactory;
     private final TradingDAO tradingDAO;

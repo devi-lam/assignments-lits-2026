@@ -3,6 +3,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import io.github.cdimascio.dotenv.Dotenv;
 
 /**
  * Comprehensive Trading Database Manager
@@ -706,10 +707,11 @@ class TradeRecord {
 
 class TradingDatabaseExample {
     public static void main(String[] args) {
-        // Database connection parameters
-        String dbUrl = "jdbc:mysql://localhost:3306/trading_db";
-        String username = "trading_user";
-        String password = "secure_password";
+        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
+
+        String dbUrl = dotenv.get("dbUrl");
+        String username = dotenv.get("dbUser");;
+        String password = dotenv.get("password");
 
         Trading_Database_Manager manager = new Trading_Database_Manager(dbUrl, username, password);
 

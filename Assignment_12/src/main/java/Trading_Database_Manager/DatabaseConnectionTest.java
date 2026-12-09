@@ -11,7 +11,7 @@ public class DatabaseConnectionTest {
         Dotenv dotenv = Dotenv.load();
 
         String url = dotenv.get("dbUrl");
-        String username = dotenv.get("username");
+        String username = dotenv.get("dbUser");
         String password = dotenv.get("password");
 
         try {
