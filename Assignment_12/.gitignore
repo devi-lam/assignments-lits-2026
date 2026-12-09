@@ -1,0 +1,14 @@
+# Environment variables
+.env
+.env.*
+
+# Allow example environment file
+!.env.example
+
+# Java compiled files
+*.class
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
