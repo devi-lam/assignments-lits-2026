@@ -20,7 +20,7 @@ public class HibernateUtil {
                         .ignoreIfMissing()
                         .load();
 
-                String url = dotenv.get("hibernateDbUrl");;
+                String url = dotenv.get("hibernateDbUrl");
                 String user = dotenv.get("dbUser");      // bukan "username" (bentrok dengan Windows)
                 String password = dotenv.get("password");
 
@@ -47,7 +47,7 @@ public class HibernateUtil {
                 properties.put(Environment.USE_SQL_COMMENTS, "true");
 
                 // Schema management
-                properties.put(Environment.HBM2DDL_AUTO, "update");
+                properties.put(Environment.HBM2DDL_AUTO, "create");
 
                 // Performance settings
                 properties.put(Environment.STATEMENT_BATCH_SIZE, "20");

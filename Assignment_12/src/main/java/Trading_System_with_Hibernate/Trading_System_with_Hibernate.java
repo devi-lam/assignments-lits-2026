@@ -39,6 +39,12 @@ public class Trading_System_with_Hibernate{
         microsoft.setCurrentPrice(new BigDecimal("310.50"));
         tradingDAO.createStock(microsoft);
 
+        // Lewati kalau akun sudah ada (supaya tidak duplikat)
+        if (!tradingDAO.getAllActiveAccounts().isEmpty()) {
+            System.out.println("✓ Account sudah ada, lewati pembuatan portfolio & account");
+            return;
+        }
+
         // Create portfolio
         Portfolio portfolio = new Portfolio("Growth Portfolio", RiskLevel.MODERATE);
         Session session = sessionFactory.openSession();
@@ -51,7 +57,7 @@ public class Trading_System_with_Hibernate{
         TradingAccount account = new TradingAccount(
                 "John Doe Trading",
                 AccountType.INDIVIDUAL,
-                new BigDecimal("100000")
+                new BigDecimal("500000")
         );
         account.setPortfolio(portfolio);
         tradingDAO.createAccount(account);
