@@ -6,8 +6,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import org.acme.entity.Holding;
-import org.acme.market.MarketDataClient;
-import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.acme.market.PriceService;
 import org.jboss.resteasy.reactive.RestPath;
 
 import java.math.BigDecimal;
@@ -20,8 +19,7 @@ public class PortfolioResource {
     public record Valuation(String portfolio, BigDecimal totalValue, BigDecimal totalCost) {}
 
     @Inject
-    @RestClient
-    MarketDataClient marketData;
+    PriceService priceService;
 
     @GET
     @Path("/{name}/valuation")
@@ -32,7 +30,7 @@ public class PortfolioResource {
         BigDecimal cost = BigDecimal.ZERO;
 
         for (Holding h : holdings) {
-            BigDecimal price = marketData.quote(h.symbol).price();
+            BigDecimal price = priceService.price(h.symbol);
             value = value.add(price.multiply(BigDecimal.valueOf(h.quantity)));
             cost = cost.add(h.costBasis());
         }

@@ -1,0 +1,38 @@
+services:
+  market-data:
+    image: your-user/market-data-service:1.0.0-SNAPSHOT
+    ports: ["8082:8080"]
+    environment:
+      QUARKUS_HTTP_PORT: 8080
+
+  portfolio-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: portfolio
+      MYSQL_USER: portfolio
+      MYSQL_PASSWORD: change-me
+      MYSQL_ROOT_PASSWORD: change-me-root
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pchange-me-root"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  portfolio:
+    image: your-user/portfolio-service:1.0.0-SNAPSHOT
+    ports: ["8081:8080"]
+    environment:
+      QUARKUS_HTTP_PORT: 8080
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:mysql://portfolio-db:3306/portfolio
+      QUARKUS_DATASOURCE_USERNAME: portfolio
+      QUARKUS_DATASOURCE_PASSWORD: change-me
+      QUARKUS_REST_CLIENT_MARKET_DATA_URL: http://market-data:8080
+      # demo only: create the tables and load data.sql in prod mode
+      QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY: drop-and-create
+      QUARKUS_HIBERNATE_ORM_DATA_MANAGEMENT_STRATEGY: create
+    depends_on:
+      market-data:
+        condition: service_started
+      portfolio-db:
+        condition: service_healthy
