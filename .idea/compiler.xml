@@ -6,19 +6,31 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="market-data-service" />
         <module name="hello-quarkus" />
+        <module name="market-data-service (1)" />
         <module name="Assignment_12" />
         <module name="portfolio-service" />
+        <module name="portfolio-service (1)" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="assignment-15" target="25" />
+      <module name="Assignment_15" target="25" />
+      <module name="org.acme" target="25" />
       <module name="src" target="1.5" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="Assignment_15" options="-parameters" />
+      <module name="assignment-15" options="-parameters" />
       <module name="hello-quarkus" options="-parameters" />
+      <module name="market-data-service" options="-parameters" />
+      <module name="market-data-service (1)" options="-parameters" />
+      <module name="org.acme" options="-parameters" />
       <module name="portfolio-service" options="-parameters" />
+      <module name="portfolio-service (1)" options="-parameters" />
     </option>
   </component>
 </project>

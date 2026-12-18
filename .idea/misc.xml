@@ -8,7 +8,18 @@
         <option value="$PROJECT_DIR$/Assignment_12/pom.xml" />
         <option value="$PROJECT_DIR$/Assignment_13/hello-quarkus/pom.xml" />
         <option value="$PROJECT_DIR$/Assignment_14/portfolio-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Assignment_14/market-data-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Assignment_15/assignment-15/pom.xml" />
+        <option value="$PROJECT_DIR$/Assignment_15/org.acme/pom.xml" />
+        <option value="$PROJECT_DIR$/Assignment_15/pom.xml" />
+        <option value="$PROJECT_DIR$/Assignment_15/market-data-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Assignment_15/portfolio-service/pom.xml" />
       </list>
+    </option>
+    <option name="ignoredFiles">
+      <set>
+        <option value="$PROJECT_DIR$/Assignment_15/assignment-15/pom.xml" />
+      </set>
     </option>
   </component>
   <component name="ProjectRootManager" version="2" languageLevel="JDK_27" project-jdk-name="openjdk-25" project-jdk-type="JavaSDK">
