@@ -1,185 +1,271 @@
-# Assignment 14: Portfolio Valuation Microservices (Quarkus)
+# Assignment 15: GraphQL with Quarkus and SmallRye
 
-Two Quarkus services that work together:
-
-- **market-data-service** returns (hard-coded) stock prices.
-- **portfolio-service** stores portfolios and holdings in MySQL and values them by calling `market-data-service` through a REST client, protected by fault tolerance.
-
-Stack: Quarkus 4.0.2, Maven, Java, Hibernate ORM with Panache, MySQL 8.4, SmallRye Fault Tolerance, SmallRye Health, Docker Compose.
+A portfolio API built **code-first** with SmallRye GraphQL. It exposes `Holding` data through queries and mutations, and adds a nested `quote` field that pulls live prices from a second service. The assignment compares a per-item resolver (N+1) with a batch resolver.
 
 ## Architecture
 
 ```
-curl / browser
-      |
-      v
-portfolio-service (8081) ---- REST client + @Timeout/@Retry/@CircuitBreaker/@Fallback ----> market-data-service (8082)
-      |
-      v
-  portfolio-db (MySQL)
+GraphQL UI / PowerShell / tests            REST
+┌───────────────────────┐   /graphql   ┌─────────────────────┐  /api/prices  ┌──────────────────────┐
+│ Client                │────────────▶│ portfolio-service   │─────────────▶│ market-data-service  │
+└───────────────────────┘              │ :8081  (MySQL)      │               │ :8082  (PriceBook)   │
+                                       └─────────────────────┘               └──────────────────────┘
 ```
 
-| Service | Dev mode port | Container port | Host port (Compose) |
-|---|---|---|---|
-| market-data-service | 8082 | 8080 | 8082 |
-| portfolio-service | 8081 | 8080 | 8081 |
-| portfolio-db (MySQL) | Dev Services | 3306 | not exposed |
-
-## Project structure
-
-```
-Assignment_14/
-├── compose.yaml
-├── market-data-service/
-│   └── src/main/java/org/acme/market/
-│       ├── PriceBook.java          # symbol -> price map
-│       └── PriceResource.java      # GET /api/prices/{symbol}
-└── portfolio-service/
-    └── src/main/
-        ├── java/org/acme/
-        │   ├── entity/             # Portfolio, Holding (Panache entities)
-        │   ├── market/             # MarketDataClient (REST client), PriceService (fault tolerance)
-        │   └── rest/               # PortfolioResource (GET /api/portfolios/{name}/valuation)
-        └── resources/
-            ├── application.properties
-            └── data.sql            # seed data
-```
-
-## Endpoints
-
-| Service | Endpoint | Description |
+| Service | Port | Role |
 |---|---|---|
-| market-data-service | `GET /api/prices/{symbol}` | Price of a symbol (404 if unknown) |
-| portfolio-service | `GET /api/portfolios/{name}/valuation` | Portfolio value (`totalValue`) and cost (`totalCost`) |
-| both | `GET /q/health`, `/q/health/live`, `/q/health/ready` | Health checks |
+| `portfolio-service` | 8081 | GraphQL API (`holdings`, `holding`, `openHolding`, `closeHolding`, nested `quote`) |
+| `market-data-service` | 8082 | REST prices, plus a call counter used to compare resolvers |
 
-Example response:
+## Tech stack
 
-```json
-{ "portfolio": "growth", "totalValue": 5646.2, "totalCost": 4560 }
+- Quarkus 4.0.2, Java 25, Maven
+- SmallRye GraphQL (`quarkus-smallrye-graphql`), GraphQL UI pinned to **2.18.6**
+- Hibernate ORM with Panache, MySQL
+- REST Client (`quarkus-rest-client-jackson`)
+- Tests: `@QuarkusTest`, REST Assured
+
+## Project layout
+
 ```
-
-`totalValue` is calculated from the prices returned by `market-data-service`. With the seed data used here the expected value is 5646.2.
+Assignment_15/
+├── portfolio-service/
+│   ├── pom.xml
+│   └── src/
+│       ├── main/java/org/acme/
+│       │   ├── entity/          Holding.java, Portfolio.java
+│       │   └── graphql/         HoldingGraphQLApi.java, HoldingInput.java,
+│       │                        QuoteResolver.java, Quote.java, MarketDataClient.java
+│       ├── main/resources/      application.properties, data.sql
+│       └── test/java/org/acme/graphql/HoldingGraphQLTest.java
+└── market-data-service/
+    └── src/main/java/org/acme/market/
+                                 PriceResource.java, PriceBook.java, CallCounterFilter.java
+```
 
 ## Prerequisites
 
-- JDK matching the project's `maven.compiler.release`. The Docker base image must be the same Java version or newer.
-- Maven wrapper (included) or Quarkus CLI
-- Docker Desktop (needed for MySQL Dev Services in dev mode and for Compose)
+- JDK 25 and Maven 3.9+
+- A running MySQL instance, or Docker Desktop so Quarkus Dev Services can start one
+- Windows PowerShell (commands below use `Invoke-RestMethod`)
 
-## Activity 1: run both services in dev mode
+## Configuration
 
-Open two terminals:
-
-```powershell
-cd market-data-service
-quarkus dev -Ddebug=5006      # 5006 avoids a debug-port clash
-
-cd portfolio-service
-quarkus dev
-```
-
-Check:
-
-```powershell
-curl.exe localhost:8082/api/prices/AAPL
-curl.exe localhost:8081/q/health
-```
-
-Dev-mode ports are set with `%dev.quarkus.http.port` so that containers fall back to port 8080.
-
-## Activity 2: REST client
-
-`MarketDataClient` is a MicroProfile REST client interface registered with `configKey = "market-data"`. The target URL is configured in `application.properties`:
+`portfolio-service/src/main/resources/application.properties`:
 
 ```properties
+quarkus.http.port=8081
+quarkus.hibernate-orm.schema-management.strategy=drop-and-create
 quarkus.rest-client.market-data.url=http://localhost:8082
+quarkus.smallrye-graphql.ui.always-include=true
+
+# Tests: random port so tests do not clash with the running app
+%test.quarkus.http.test-port=0
 ```
 
-`PortfolioResource` loads the holdings, asks for each price and sums `price * quantity`.
+`market-data-service` must run on port 8082 (`quarkus.http.port=8082`).
 
-## Activity 3: fault tolerance
+### GraphQL UI pin (`pom.xml`)
 
-`PriceService` wraps the client call. The annotations are on a separate CDI bean because self-invocation would bypass the interceptors.
+The pin sits in `dependencyManagement` **before** the Quarkus BOM import, and the artifact is also declared in `dependencies`:
 
-| Annotation | Setting | Effect |
-|---|---|---|
-| `@Timeout` | 2000 ms | A call longer than 2 s counts as failed |
-| `@Retry` | 2 retries, 200 ms delay, 100 ms jitter | Up to 3 attempts per symbol |
-| `@CircuitBreaker` | volume 4, failure ratio 0.5, open for 10 s, 2 successes to close | Stops calling a dead service |
-| `@Fallback` | `fallbackPrice` returns `0` | Request still returns 200 |
-
-Observed behaviour with `market-data-service` stopped:
-
-1. Without fault tolerance: HTTP 500 (`Connection refused`).
-2. Circuit still closed: HTTP 200, `totalValue: 0`, slow (about 1.3 to 2 s) because of retries. The log shows `Calling market-data for ...` repeated, then `Fallback for ...`.
-3. Circuit open: HTTP 200, `totalValue: 0`, fast (tens of milliseconds). `Calling market-data...` no longer appears and only the fallback runs.
-4. After restarting `market-data-service` and waiting about 10 s, the circuit goes half-open, closes after 2 successful calls, and `totalValue` returns to normal.
-
-Test loop:
-
-```powershell
-1..15 | ForEach-Object { curl.exe -s -o NUL -w "%{http_code} %{time_total}s`n" localhost:8081/api/portfolios/growth/valuation }
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.smallrye</groupId>
+      <artifactId>smallrye-graphql-ui-graphiql</artifactId>
+      <version>2.18.6</version>
+    </dependency>
+    <!-- quarkus-bom import below -->
+  </dependencies>
+</dependencyManagement>
 ```
 
-Known limitation: the fallback returns `0`, which silently under-reports the portfolio value. A production system should return 503 or mark the result as stale.
-
-## Activity 4: health and containers
-
-Both services use `quarkus-smallrye-health`. `portfolio-service` also gets an automatic datasource readiness check. Readiness deliberately does not depend on `market-data-service`, so `portfolio` stays up when its dependency fails.
-
-Build the images (the names must match `compose.yaml`):
+Verify it took effect:
 
 ```powershell
+mvn dependency:tree | findstr graphiql
+```
+
+### Seed data (`data.sql`)
+
+Quarkus 4 loads `src/main/resources/data.sql` automatically. Do **not** also set `quarkus.hibernate-orm.sql-load-script`, which makes the configuration ambiguous and fails the build.
+
+The seed inserts one portfolio (`growth`) and five holdings with ids 1 to 5. MySQL has no sequences, so Hibernate keeps the next id in the `Holding_SEQ` and `Portfolio_SEQ` tables. The script moves them past the seed ids so new holdings never get an id that clashes with the seed:
+
+```sql
+UPDATE Holding_SEQ SET next_val = 56;    -- max id (5) + 1 + allocation size (50)
+UPDATE Portfolio_SEQ SET next_val = 52;
+```
+
+> `drop-and-create` rebuilds the schema and reloads `data.sql` on every start and every dev-mode reload. Holdings created through mutations disappear after a reload.
+
+## Run
+
+Open three terminals.
+
+```powershell
+# Terminal 1
+cd portfolio-service
+mvn quarkus:dev
+
+# Terminal 2
 cd market-data-service
-.\mvnw.cmd package -DskipTests
-docker build -f src/main/docker/Dockerfile.jvm -t your-user/market-data-service:1.0.0-SNAPSHOT .
+mvn quarkus:dev
 
-cd ..\portfolio-service
-.\mvnw.cmd package -DskipTests
-docker build -f src/main/docker/Dockerfile.jvm -t your-user/portfolio-service:1.0.0-SNAPSHOT .
+# Terminal 3: free terminal for the PowerShell commands below
 ```
 
-Start everything from the folder that contains `compose.yaml`:
+| URL | Purpose |
+|---|---|
+| http://localhost:8081/q/graphql-ui | GraphQL UI |
+| http://localhost:8081/graphql | GraphQL endpoint (POST) |
+| http://localhost:8081/graphql/schema.graphql | Generated schema |
+| http://localhost:8082/api/prices/AAPL | One price |
+| http://localhost:8082/api/prices?symbols=AAPL,MSFT | Batch prices |
+| http://localhost:8082/api/stats | Call counter |
+
+---
+
+## Activity 1: First query
+
+Query `holdings` and vary the field set; the response contains only what you ask for.
+
+```graphql
+{ holdings { id symbol quantity purchasePrice } }
+```
+```graphql
+{ holdings { symbol } }
+```
+```graphql
+{ holdings(portfolio: "growth") { symbol portfolio { name } } }
+```
+```graphql
+{ holding(id: 1) { symbol quantity } }
+```
+
+## Activity 2: Mutations
+
+```graphql
+mutation {
+  openHolding(input: {
+    portfolioName: "growth", symbol: "GOOG", quantity: 3, purchasePrice: 170.5
+  }) { id symbol quantity }
+}
+```
+```graphql
+mutation { closeHolding(id: 56) }   # use the id returned by openHolding
+```
+
+- The new holding gets an id above the seed ids, thanks to the `UPDATE Holding_SEQ` line.
+- `quantity <= 0` and an unknown portfolio return a GraphQL error instead of a server failure.
+- `closeHolding` returns `true` when a row was deleted and `false` otherwise.
+
+## Activity 3: Nested field `quote` (`@Source`)
+
+`QuoteResolver` adds a `quote` field to `Holding` without touching the entity. The resolver calls `market-data-service` through `MarketDataClient`.
+
+**Version A: per-item (N+1)**
+
+```java
+public Quote quote(@Source Holding holding) {
+    return marketData.getQuote(holding.symbol);
+}
+```
+
+**Version B: batch**
+
+```java
+public List<Quote> quote(@Source List<Holding> holdings) {
+    String symbols = holdings.stream()
+            .map(h -> h.symbol.trim().toUpperCase())
+            .distinct()
+            .collect(Collectors.joining(","));
+    Map<String, Quote> bySymbol = marketData.getQuotes(symbols).stream()
+            .collect(Collectors.toMap(q -> q.symbol.toUpperCase(), Function.identity(), (a, b) -> a));
+    return holdings.stream()
+            .map(h -> bySymbol.get(h.symbol.trim().toUpperCase()))
+            .toList();
+}
+```
+
+Only one `quote` resolver may be active at a time; two resolvers for the same field make schema building fail. A batch resolver must return a list with the same size and order as its input.
+
+### Measuring the calls
+
+`CallCounterFilter` counts every HTTP request to `/api/prices...`. Run this from terminal 3 (the GraphQL UI cannot read the counter, it lives on port 8082):
 
 ```powershell
-cd ..
-docker compose up
+Invoke-RestMethod -Method Post http://localhost:8082/api/stats/reset
+
+$body = @{ query = "{ holdings { id symbol quantity quote { price } } }" } | ConvertTo-Json
+Invoke-RestMethod -Uri http://localhost:8081/graphql -Method Post -ContentType "application/json" -Body $body | Out-Null
+
+Invoke-RestMethod http://localhost:8082/api/stats
 ```
 
-`compose.yaml` highlights:
+Run the query once per reset. For the 0-call baseline, drop `quote` from the query.
 
-- `portfolio-db` has a MySQL healthcheck (`mysqladmin ping`), and `portfolio` uses `depends_on: condition: service_healthy`. This prevents `portfolio` from crashing when MySQL is not yet accepting connections on first start.
-- Inside Compose, `localhost` is the container itself, so URLs are overridden with service names: `jdbc:mysql://portfolio-db:3306/portfolio` and `http://market-data:8080`.
-- In prod mode, `QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=drop-and-create` and `QUARKUS_HIBERNATE_ORM_DATA_MANAGEMENT_STRATEGY=create` create the tables and load `data.sql` (demo only).
+### Results (5 holdings)
 
-Verify:
+| Query | Calls to market-data-service |
+|---|---|
+| `holdings` without `quote` | **0** |
+| `holdings { quote }`, per-item resolver | **5** |
+| `holdings { quote }`, batch resolver | **1** |
+
+Takeaways:
+
+- The nested resolver runs only when `quote` is requested.
+- Per-item makes one call per holding (N calls for N holdings); batch makes one call per request, with unique symbols only.
+- The GraphQL response is identical in both versions. Only the load on the downstream service differs.
+- Per-item turns an unknown symbol into a `System error` for that holding (the price service returns 404). Batch skips unknown symbols and returns `quote: null`.
+
+## Activity 4: Tests
+
+`portfolio-service/src/test/java/org/acme/graphql/HoldingGraphQLTest.java` contains two `@QuarkusTest` tests:
+
+1. `queryReturnsOnlyRequestedFields`: `holdings(portfolio: "growth")` returns rows, and a field that was not requested (`purchasePrice`) is absent.
+2. `mutationCreatesHolding`: `openHolding` returns the new holding with its symbol, quantity and id.
+
+Both assert `errors` is null, because GraphQL reports validation problems with HTTP 200.
 
 ```powershell
-curl.exe localhost:8081/api/portfolios/growth/valuation
-curl.exe localhost:8081/q/health/ready
-curl.exe localhost:8082/api/prices/AAPL
+cd portfolio-service
+mvn clean test -Dtest=HoldingGraphQLTest
 ```
 
-Fault tolerance inside containers:
+Expected: `Tests run: 2, Failures: 0, Errors: 0` and `BUILD SUCCESS`.
 
-```powershell
-docker compose stop market-data     # valuation returns 200 with totalValue 0
-docker compose start market-data    # after about 10 s, normal values return
-```
+Notes:
 
-Clean up with `docker compose down` (add `-v` to remove MySQL data).
+- Test classes must live in `src/test/java`. In `src/main/java` the compiler cannot see JUnit or REST Assured.
+- Stop `quarkus:dev` before running tests so they do not compete for the database.
+- Use a separate database for tests (for example `quarkus_test` via `%test.quarkus.datasource.*`), or enable Docker for Dev Services. `drop-and-create` wipes the database it is pointed at.
 
-## Troubleshooting notes
+**Optional:** a GraphQL client in a second service (typesafe `@GraphQLClientApi` interface calling `http://localhost:8081/graphql`).
 
-| Problem | Cause | Fix |
-|---|---|---|
-| `File is too small to be a valid ZIP archive` | Corrupted JAR in `~/.m2` | Delete that version folder and rebuild with `-U` |
-| `sql-load-script` ambiguity error | Quarkus 4 renamed the property | Remove it; `data.sql` is loaded by the init-script behaviour |
-| `pull access denied for your-user/...` | Image was never built locally | Build with the exact tag used in `compose.yaml` |
-| `Empty reply from server` | App listens on 8081/8082 inside the container | Use `%dev.quarkus.http.port` or set `QUARKUS_HTTP_PORT=8080` |
-| Fallback never triggers | Resource still calls the client directly | Resource must call `PriceService`, not `MarketDataClient` |
+---
 
-## Evidence
+## Troubleshooting
 
-Screenshots are stored in the `screenshots/` folder, named by activity (for example `a1-dev-mode-terminals.png`).
+| Symptom | Cause and fix |
+|---|---|
+| `package org.eclipse.microprofile.graphql does not exist` | `quarkus-smallrye-graphql` is missing from `pom.xml` |
+| `Persistence unit ... ambiguous ... sql-load-script` | Remove `quarkus.hibernate-orm.sql-load-script`; `data.sql` loads on its own |
+| `Port already bound: 8080` or `8081` | An older instance is still running, or a `%dev` property overrides the port. `netstat -ano \| findstr :8081`, then `taskkill /PID <pid> /F` |
+| GraphQL UI stuck on "Loading" or `does not provide an export named 'cn'` | Wrong UI version in use. Confirm the 2.18.6 pin with `mvn dependency:tree` and hard-refresh (Ctrl+F5) |
+| UI shows `"GraphQL Sc..." is not valid JSON` | A display problem in the UI; query the endpoint with PowerShell to see the real response |
+| `holdings` returns `[]` | `data.sql` did not load. Its columns must match the entities (`portfolio_id`, `purchasePrice`) |
+| `Duplicate entry` on `openHolding` | The `UPDATE ..._SEQ` lines are missing or too small |
+| `quote` is `null` or `System error` | The symbol is not in `PriceBook`; use a known symbol |
+| `calls` always 0 | `CallCounterFilter` and `PriceResource` must be in the same package (`org.acme.market`) |
+| `Unable to connect to the remote server` | The target service is not running; keep each `quarkus:dev` terminal open |
+| `rm -rf` fails | PowerShell: use `Remove-Item -Recurse -Force <path>` |
+
+## Design notes
+
+- `Long` ids and `long` quantities map to the `BigInteger` scalar, so numbers are typed plainly in queries.
+- `Holding` extends `PanacheEntity`; Panache helper methods can show up as extra fields in the generated schema, which is harmless here.
+- Prices use `BigDecimal` in `market-data-service` and `double` in the `Quote` type exposed by `portfolio-service`.
