@@ -2,9 +2,10 @@ package org.acme.graphql;
 
 import jakarta.transaction.Transactional;
 import org.acme.entity.Holding;
-import org.acme.entity.Portfolio;
+import org.acme.trading.Portfolio;
 import org.eclipse.microprofile.graphql.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @GraphQLApi
@@ -34,13 +35,24 @@ public class HoldingGraphQLApi {
         }
         Portfolio portfolio = Portfolio.find("name", input.portfolioName).firstResult();
         if (portfolio == null) {
-            throw new GraphQLException("Portfolio tidak ditemukan: " + input.portfolioName);
+            portfolio = new Portfolio();
+            portfolio.name = input.portfolioName;
+            portfolio.owner = "system";
+            portfolio.persist();
+        }
+        BigDecimal price = input.purchasePrice != null
+                ? input.purchasePrice
+                : input.averagePrice;
+        if (price == null) {
+            throw new GraphQLException("purchasePrice atau averagePrice harus diisi");
         }
         Holding h = new Holding();
         h.portfolio = portfolio;
+        h.portfolioName = input.portfolioName;
         h.symbol = input.symbol.trim().toUpperCase();
         h.quantity = input.quantity;
-        h.purchasePrice = input.purchasePrice;
+        h.purchasePrice = price;
+        h.averagePrice = price;
         h.persist();
         return h;
     }

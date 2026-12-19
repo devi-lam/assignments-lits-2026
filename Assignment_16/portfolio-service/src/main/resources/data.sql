@@ -1,11 +1,10 @@
-INSERT INTO Portfolio(id, name) VALUES (1, 'growth');
+-- Session 13: holdings of the growth portfolio
+INSERT INTO Holding(id, portfolioName, symbol, quantity, averagePrice) VALUES (1, 'growth', 'AAPL', 50, 172.40);
+INSERT INTO Holding(id, portfolioName, symbol, quantity, averagePrice) VALUES (2, 'growth', 'MSFT', 20, 331.10);
+-- MySQL has no sequences: Hibernate keeps the next id in the Holding_SEQ table.
+-- Move it past the seed ids: max id + 1 + allocation size (50).
+UPDATE Holding_SEQ SET next_val = 53;
 
-INSERT INTO Holding(id, portfolio_id, symbol, quantity, purchasePrice) VALUES (1, 1, 'AAPL', 50, 172.40);
-INSERT INTO Holding(id, portfolio_id, symbol, quantity, purchasePrice) VALUES (2, 1, 'MSFT', 20, 331.10);
-INSERT INTO Holding(id, portfolio_id, symbol, quantity, purchasePrice) VALUES (3, 1, 'GOOG', 3, 170.50);
-INSERT INTO Holding(id, portfolio_id, symbol, quantity, purchasePrice) VALUES (4, 1, 'AAPL', 10, 180.00);
-INSERT INTO Holding(id, portfolio_id, symbol, quantity, purchasePrice) VALUES (5, 1, 'MSFT', 5, 340.00);
-
--- Geser sequence melewati id seed: max id (5) + 1 + allocation size (50).
-UPDATE Holding_SEQ SET next_val = 56;
+-- Session 16: portfolio 1 is the growth portfolio, owned by trader1
+INSERT INTO Portfolio(id, name, owner) VALUES (1, 'growth', 'trader1');
 UPDATE Portfolio_SEQ SET next_val = 52;
