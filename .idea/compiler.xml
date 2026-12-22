@@ -8,10 +8,12 @@
         <outputRelativeToContentRoot value="true" />
         <module name="market-data-service" />
         <module name="hello-quarkus" />
+        <module name="portfolio-service (1)" />
+        <module name="portfolio-service (2)" />
+        <module name="market-data-service (2)" />
         <module name="market-data-service (1)" />
         <module name="Assignment_12" />
         <module name="portfolio-service" />
-        <module name="portfolio-service (1)" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -28,9 +30,11 @@
       <module name="hello-quarkus" options="-parameters" />
       <module name="market-data-service" options="-parameters" />
       <module name="market-data-service (1)" options="-parameters" />
+      <module name="market-data-service (2)" options="-parameters" />
       <module name="org.acme" options="-parameters" />
       <module name="portfolio-service" options="-parameters" />
       <module name="portfolio-service (1)" options="-parameters" />
+      <module name="portfolio-service (2)" options="-parameters" />
     </option>
   </component>
 </project>
