@@ -1,0 +1,31 @@
+:host { display: block; }
+
+.card {
+  --trend: #5f6b7a;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  background: #fff;
+  color: #17202a;
+  border: 1px solid #d8dee6;
+  border-top: 5px solid var(--trend);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.card.gain { --trend: #0a7a3f; }
+.card.loss { --trend: #c62828; }
+
+h2 { margin: 0; font-size: 1.25rem; }
+header p { margin: 0.25rem 0 0; color: #5f6b7a; }
+.price { margin: 1rem 0 0.25rem; font-size: 1.9rem; font-weight: 700; }
+.change { margin: 0; color: var(--trend); font-weight: 600; }
+
+dl {
+  display: flex;
+  justify-content: space-between;
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid #d8dee6;
+}
+dt { color: #5f6b7a; }
+dd { margin: 0; font-weight: 600; }

@@ -1,0 +1,19 @@
+<article class="card" [class]="trend">
+  <header>
+    <h2>{{ symbol }}</h2>
+    <p>{{ companyName }}</p>
+  </header>
+
+  <p class="price">{{ currentPrice | currency: 'IDR' : 'symbol-narrow' : '1.0-0' }}</p>
+
+  <p class="change">
+    <span aria-hidden="true">{{ arrow }}</span>
+    {{ sign }}{{ priceChange | number: '1.0-0' }}
+    ({{ sign }}{{ percentChange | number: '1.2-2' }}%)
+  </p>
+
+  <dl>
+    <dt>Volume</dt>
+    <dd>{{ volume | number }}</dd>
+  </dl>
+</article>

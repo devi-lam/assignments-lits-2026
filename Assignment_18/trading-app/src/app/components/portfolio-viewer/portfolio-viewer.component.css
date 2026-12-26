@@ -1,0 +1,15 @@
+:host { display: block; }
+.summary, form, .grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.summary > div { padding: 1rem; border: 1px solid #d8dee6; border-radius: 8px; }
+.summary span { display: block; }
+.summary strong { font-size: 1.6rem; }
+label { display: flex; flex-direction: column; gap: 0.25rem; }
+input, button { padding: 0.5rem; font: inherit; }
+button { align-self: end; cursor: pointer; }
+.grid { margin-top: 1.5rem; }
+.gain { color: #0a7a3f; }
+.loss { color: #c62828; }

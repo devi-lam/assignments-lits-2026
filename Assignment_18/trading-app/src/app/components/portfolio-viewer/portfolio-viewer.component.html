@@ -1,0 +1,44 @@
+<section class="summary">
+  <div>
+    <span>Total nilai portofolio</span>
+    <strong>{{ totalValue | currency: 'IDR' : 'symbol-narrow' : '1.0-0' }}</strong>
+  </div>
+  <div>
+    <span>Total untung/rugi</span>
+    <strong [class.gain]="totalProfitLoss > 0" [class.loss]="totalProfitLoss < 0">
+      {{ totalProfitLoss | currency: 'IDR' : 'symbol-narrow' : '1.0-0' }}
+      ({{ profitLossPercent | number: '1.2-2' }}%)
+    </strong>
+  </div>
+</section>
+
+<section>
+  <h2>Tambah saham</h2>
+  <form (ngSubmit)="addStock()">
+    <label>Simbol <input name="symbol" [(ngModel)]="newStock.symbol" /></label>
+    <label>Nama perusahaan <input name="companyName" [(ngModel)]="newStock.companyName" /></label>
+    <label>Harga sekarang <input type="number" name="currentPrice" [(ngModel)]="newStock.currentPrice" /></label>
+    <label>Penutupan sebelumnya <input type="number" name="previousClose" [(ngModel)]="newStock.previousClose" /></label>
+    <label>Volume <input type="number" name="volume" [(ngModel)]="newStock.volume" /></label>
+    <label>Jumlah lembar <input type="number" name="quantity" [(ngModel)]="newStock.quantity" /></label>
+    <label>Harga beli <input type="number" name="buyPrice" [(ngModel)]="newStock.buyPrice" /></label>
+    <button type="submit">Tambah saham</button>
+  </form>
+  <p class="loss" role="alert" *ngIf="error">{{ error }}</p>
+</section>
+
+<p *ngIf="stocks.length === 0">Portofolio masih kosong. Tambahkan saham lewat formulir di atas.</p>
+
+<section class="grid">
+  <div class="item" *ngFor="let stock of stocks">
+    <app-stock-card
+      [symbol]="stock.symbol"
+      [companyName]="stock.companyName"
+      [currentPrice]="stock.currentPrice"
+      [previousClose]="stock.previousClose"
+      [volume]="stock.volume"
+    />
+    <p>Dimiliki: {{ stock.quantity | number }} lembar</p>
+    <button type="button" (click)="removeStock(stock.symbol)">Hapus {{ stock.symbol }}</button>
+  </div>
+</section>

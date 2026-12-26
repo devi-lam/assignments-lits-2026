@@ -1,0 +1,31 @@
+<section class="summary">
+  <p>Total nilai <strong>{{ getTotalValue() | currency: 'USD' }}</strong></p>
+  <p>Total investasi <strong>{{ getTotalInvestment() | currency: 'USD' }}</strong></p>
+  <p>
+    Total untung/rugi
+    <strong [class.gain]="getTotalProfitLoss() > 0" [class.loss]="getTotalProfitLoss() < 0">
+      {{ getTotalProfitLoss() | currency: 'USD' }}
+    </strong>
+  </p>
+</section>
+
+<div class="scroll">
+  <table>
+    <thead>
+      <tr><th>Saham</th><th>Lembar</th><th>Harga beli</th><th>Harga sekarang</th><th>Untung/rugi</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let s of stocks">
+        <td>{{ s.symbol }}</td>
+        <td>{{ s.shares }}</td>
+        <td>{{ s.buyPrice | currency: 'USD' }}</td>
+        <td [class.gain]="s.price > s.previousPrice" [class.loss]="s.price < s.previousPrice">
+          {{ s.price | currency: 'USD' }}
+        </td>
+        <td [class.gain]="getProfitLoss(s) > 0" [class.loss]="getProfitLoss(s) < 0">
+          {{ getProfitLoss(s) | currency: 'USD' }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
