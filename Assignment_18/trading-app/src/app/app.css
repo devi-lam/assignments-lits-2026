@@ -1,11 +1,30 @@
 main {
-  max-width: 960px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 2rem 1.5rem 3rem;
   font-family: system-ui, sans-serif;
+}
+
+main > h1 {
+  margin: 0 0 1.25rem;
+  color: #17202a;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 1rem;
+}
+
+.portfolio-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(23 32 42 / 12%);
+}
+
+.portfolio-section > h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  color: #17202a;
 }

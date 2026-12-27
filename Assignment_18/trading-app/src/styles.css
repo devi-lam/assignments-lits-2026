@@ -2,3 +2,18 @@
 
 @import 'tailwindcss';
 
+:root {
+  color: #17202a;
+  background: #eef2f7;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgb(59 130 246 / 12%), transparent 24rem),
+    linear-gradient(135deg, #eef2f7 0%, #e6edf5 100%);
+}
+
