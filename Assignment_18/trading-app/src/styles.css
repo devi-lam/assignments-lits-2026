@@ -1,19 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
-
-@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 :root {
-  color: #17202a;
-  background: #eef2f7;
-  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+  --bg: #0b0b0c;
+  --panel: #151516;
+  --inner: #0d0d0e;
+  --line: #2a2a2d;
+  --text: #f4f4f5;
+  --muted: #8b8b91;
+  --accent: #a6e88a;
+  --loss: #ff7b7b;
 }
+
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
-  min-width: 320px;
-  min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(circle at top left, rgb(59 130 246 / 12%), transparent 24rem),
-    linear-gradient(135deg, #eef2f7 0%, #e6edf5 100%);
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
 }
-

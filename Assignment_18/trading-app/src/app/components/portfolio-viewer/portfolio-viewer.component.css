@@ -1,163 +1,55 @@
-:host {
-  display: block;
-  color: #17202a;
-  font-variant-numeric: tabular-nums;
-}
+:host { display: block; font-variant-numeric: tabular-nums; }
 
-.summary,
-form,
-.grid {
+.summary, form, .grid {
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 
-.summary > div {
-  padding: 1.25rem;
-  background: linear-gradient(145deg, #eff5ff 0%, #dae7fa 100%);
-  border: 1px solid #bfd0ea;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  box-shadow: 0 8px 22px rgb(37 99 235 / 8%);
-}
+section { margin-top: 1.5rem; }
+.summary { margin-top: 0; }
 
-.summary > div:nth-child(2) {
-  background: linear-gradient(145deg, #f1effb 0%, #dfdbf2 100%);
-  border-color: #cbc5e6;
-  border-left-color: #7c3aed;
+.summary > div, form, .item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
 }
+.summary > div { padding: 1.25rem; }
+.summary span, label { color: var(--muted); font-size: 0.75rem; }
+.summary strong { display: block; margin-top: 0.5rem; font-size: 1.6rem; }
 
-.summary span {
-  display: block;
-  margin-bottom: 0.35rem;
-  color: #5f6b7a;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.summary strong {
-  display: block;
-  font-size: 1.6rem;
-  line-height: 1.2;
-}
-
-section {
-  margin-top: 1.5rem;
-}
-
-.summary {
-  margin-top: 0;
-}
-
-h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.25rem;
-}
-
-form {
-  padding: 1.25rem;
-  background: linear-gradient(145deg, #f5f8fc 0%, #e3ebf5 100%);
-  border: 1px solid #cbd7e7;
-  border-radius: 10px;
-  box-shadow: 0 10px 24px rgb(37 99 235 / 6%);
-}
-
-label {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.35rem;
-  color: #5f6b7a;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
+h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+form { padding: 1.25rem; }
+label { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 
 input {
   width: 100%;
-  box-sizing: border-box;
-  min-height: 2.5rem;
-  padding: 0.55rem 0.75rem;
-  background: #f8fbff;
-  color: #17202a;
-  border: 1px solid #d8dee6;
-  border-radius: 6px;
+  padding: 0.65rem 0.75rem;
+  background: var(--inner);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   font: inherit;
-  font-weight: 400;
-  outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
-
-input:focus {
-  border-color: #0a7a3f;
-  box-shadow: 0 0 0 3px rgb(10 122 63 / 12%);
-}
+input:focus-visible { outline: 2px solid var(--accent); }
 
 button {
-  min-height: 2.5rem;
   align-self: end;
-  padding: 0.55rem 0.85rem;
-  background: #17202a;
-  color: #fff;
-  border: 1px solid #17202a;
-  border-radius: 6px;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+button[type='submit'] { background: var(--accent); color: #10200a; border: 0; }
+button[type='submit']:hover { filter: brightness(1.1); }
 
-button:hover {
-  background: #2c3a47;
-  border-color: #2c3a47;
-}
+.item { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.6rem; }
+.item app-stock-card { flex: 1; }
+.item p { margin: 0; color: var(--muted); font-size: 0.75rem; }
+.item button { width: 100%; background: transparent; color: var(--text); border: 1px solid #55555a; }
+.item button:hover { color: var(--loss); border-color: var(--loss); }
 
-button:active {
-  transform: translateY(1px);
-}
-
-.grid {
-  margin-top: 1.5rem;
-}
-
-.grid > .item {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 0.75rem;
-}
-
-.grid > .item app-stock-card {
-  flex: 1;
-}
-
-.grid > .item p {
-  margin: 0;
-  color: #5f6b7a;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.grid > .item > button {
-  width: 100%;
-  background: #fff1f1;
-  color: #c62828;
-  border-color: #d8dee6;
-}
-
-.grid > .item > button:hover {
-  background: #fff5f5;
-  border-color: #c62828;
-}
-
-.gain {
-  color: #0a7a3f;
-}
-
-.loss {
-  color: #c62828;
-}
-
-p.loss {
-  margin: 0.75rem 0 0;
-  font-weight: 600;
-}
+.gain { color: var(--accent); }
+.loss { color: var(--loss); }

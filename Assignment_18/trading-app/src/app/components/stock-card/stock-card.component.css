@@ -1,40 +1,28 @@
 :host { display: block; }
 
 .card {
-  --trend: #5f6b7a;
+  --trend: var(--muted);
   height: 100%;
-  box-sizing: border-box;
   padding: 1.25rem;
-  background: linear-gradient(145deg, #f7f9fc 0%, #e8eef7 100%);
-  color: #17202a;
-  border: 1px solid #cbd7e7;
-  border-top: 5px solid var(--trend);
-  border-radius: 10px;
-  box-shadow: 0 10px 24px rgb(37 99 235 / 8%);
+  background: linear-gradient(160deg, var(--inner) 55%, color-mix(in srgb, var(--trend) 18%, var(--inner)));
+  border: 1px solid var(--line);
+  border-radius: 16px;
   font-variant-numeric: tabular-nums;
 }
-.card.gain {
-  --trend: #0a7a3f;
-  background: linear-gradient(145deg, #effaf4 0%, #dcefe5 100%);
-  border-color: #bed8c8;
-}
-.card.loss {
-  --trend: #c62828;
-  background: linear-gradient(145deg, #fff5f5 0%, #f5dfdf 100%);
-  border-color: #e1c1c1;
-}
+.card.gain { --trend: var(--accent); }
+.card.loss { --trend: var(--loss); }
 
-h2 { margin: 0; font-size: 1.25rem; }
-header p { margin: 0.25rem 0 0; color: #5f6b7a; }
-.price { margin: 1rem 0 0.25rem; font-size: 1.9rem; font-weight: 700; }
-.change { margin: 0; color: var(--trend); font-weight: 600; }
+h2 { margin: 0; font-size: 1.1rem; }
+header p, dt { color: var(--muted); font-size: 0.75rem; }
+header p { margin: 0.2rem 0 0; }
+.price { margin: 1.25rem 0 0.25rem; font-size: 1.6rem; font-weight: 600; }
+.change { margin: 0; color: var(--trend); font-size: 0.8rem; }
 
 dl {
   display: flex;
   justify-content: space-between;
   margin: 1rem 0 0;
   padding-top: 0.75rem;
-  border-top: 1px solid rgb(23 32 42 / 10%);
+  border-top: 1px solid var(--line);
 }
-dt { color: #5f6b7a; }
-dd { margin: 0; font-weight: 600; }
+dd { margin: 0; font-size: 0.8rem; }
