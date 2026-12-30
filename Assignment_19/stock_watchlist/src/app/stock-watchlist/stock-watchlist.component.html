@@ -1,0 +1,74 @@
+<section class="watchlist">
+  <header>
+    <h2>Watchlist saham</h2>
+    <button type="button" (click)="toggleLive()" [attr.aria-pressed]="isLive">
+      {{ isLive ? 'Jeda' : 'Lanjutkan' }}
+    </button>
+  </header>
+
+  <p class="status">
+    Data simulasi, {{ isLive ? 'diperbarui tiap 1,5 detik' : 'sedang dijeda' }}.
+    Dipantau: {{ watchedCount }} saham.
+  </p>
+
+  <div class="controls">
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      placeholder="Cari kode atau nama"
+      aria-label="Cari saham"
+    />
+    <label>
+      <input type="checkbox" [(ngModel)]="watchedOnly" />
+      Hanya yang dipantau
+    </label>
+  </div>
+
+  <ul>
+    @for (stock of filteredStocks; track stock.symbol) {
+      <li
+        [class.up]="stock.direction === 'up'"
+        [class.down]="stock.direction === 'down'"
+        [class.selected]="stock.symbol === selectedSymbol"
+      >
+        <button
+          type="button"
+          class="star"
+          (click)="toggleWatch(stock)"
+          [attr.aria-pressed]="stock.watched"
+          [attr.aria-label]="'Pantau ' + stock.symbol"
+        >
+          {{ stock.watched ? '★' : '☆' }}
+        </button>
+
+        <button type="button" class="row" (click)="select(stock)">
+          <span class="identity">
+            <strong>{{ stock.symbol }}</strong>
+            <small>{{ stock.name }}</small>
+          </span>
+          <span class="quote">
+            <span class="price">Rp{{ stock.price | number: '1.0-0' }}</span>
+            <span
+              [style.color]="
+                changePercent(stock) > 0 ? '#39e57e' :
+                changePercent(stock) < 0 ? '#ff5964' : '#a0a0a0'
+              "
+            >
+              {{ changePercent(stock) > 0 ? '+' : '' }}{{ changePercent(stock) | number: '1.2-2' }}%
+            </span>
+          </span>
+          <span class="bar" [style.width.%]="barWidth(stock)"></span>
+        </button>
+
+        @if (stock.symbol === selectedSymbol) {
+          <p class="detail">
+            Pembukaan Rp{{ stock.open | number: '1.0-0' }},
+            selisih {{ stock.price - stock.open | number: '1.0-0' }}
+          </p>
+        }
+      </li>
+    } @empty {
+      <li class="empty">Tidak ada saham yang cocok. Ubah kata kunci atau filter.</li>
+    }
+  </ul>
+</section>
